@@ -1,0 +1,178 @@
+{
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "tag": "doh_remote",
+        "address": "https://1.1.1.1/dns-query",
+        "detour": "lab-select"
+      },
+      {
+        "tag": "doh_cn",
+        "address": "https://223.5.5.5/dns-query",
+        "detour": "direct-out"
+      },
+      {
+        "tag": "dns_block",
+        "address": "rcode://success"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "doh_cn"
+      },
+      {
+        "rule_set": [
+          "cn-domains"
+        ],
+        "server": "doh_cn"
+      }
+    ],
+    "final": "doh_remote",
+    "strategy": "prefer_ipv4",
+    "independent_cache": true
+  },
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "local-mixed",
+      "listen": "127.0.0.1",
+      "listen_port": 10808,
+      "sniff": true,
+      "sniff_override_destination": true
+    },
+    {
+      "type": "socks",
+      "tag": "local-socks-bench",
+      "listen": "127.0.0.1",
+      "listen_port": 10809,
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "selector",
+      "tag": "lab-select",
+      "outbounds": [
+        "auto-fastest",
+        "proto-vless-edge",
+        "proto-ss-relay",
+        "direct-out"
+      ],
+      "default": "auto-fastest"
+    },
+    {
+      "type": "urltest",
+      "tag": "auto-fastest",
+      "outbounds": [
+        "proto-vless-edge",
+        "proto-ss-relay"
+      ],
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "3m",
+      "tolerance": 50
+    },
+    {
+      "type": "vless",
+      "tag": "proto-vless-edge",
+      "server": "vless.example.invalid",
+      "server_port": 443,
+      "uuid": "11111111-2222-3333-4444-555555555555",
+      "packet_encoding": "xudp",
+      "tls": {
+        "enabled": true,
+        "server_name": "edge.example.invalid",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/lab-ws",
+        "headers": {
+          "Host": "edge.example.invalid"
+        }
+      }
+    },
+    {
+      "type": "shadowsocks",
+      "tag": "proto-ss-relay",
+      "server": "ss.example.invalid",
+      "server_port": 8388,
+      "method": "aes-256-gcm",
+      "password": "REPLACE_WITH_NODE_PASSWORD",
+      "udp_over_tcp": false
+    },
+    {
+      "type": "direct",
+      "tag": "direct-out"
+    },
+    {
+      "type": "block",
+      "tag": "block-out"
+    },
+    {
+      "type": "dns",
+      "tag": "dns-out"
+    }
+  ],
+  "route": {
+    "rule_set": [
+      {
+        "tag": "cn-domains",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "lab-select"
+      },
+      {
+        "tag": "cn-ips",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "lab-select"
+      }
+    ],
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns-out"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct-out"
+      },
+      {
+        "domain_suffix": [
+          "github.com",
+          "githubusercontent.com",
+          "npmjs.org",
+          "pypi.org"
+        ],
+        "outbound": "proto-vless-edge"
+      },
+      {
+        "domain_suffix": [
+          "openai.com",
+          "anthropic.com",
+          "claude.ai"
+        ],
+        "outbound": "auto-fastest"
+      },
+      {
+        "rule_set": [
+          "cn-domains",
+          "cn-ips"
+        ],
+        "outbound": "direct-out"
+      }
+    ],
+    "final": "lab-select",
+    "auto_detect_interface": true
+  }
+}
