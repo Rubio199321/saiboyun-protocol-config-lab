@@ -1,6 +1,6 @@
-# saiboyun-protocol-config-lab
+# 赛博云（Saiboyun）机场 Sing-box 双协议路由配置实验仓库
 
-一个面向 **Sing-box** 用户的多协议路由配置实验仓库：把 **VLESS (TLS + WebSocket + uTLS)** 与 **Shadowsocks (AEAD)** 两条异构出站整合进同一份可审计配置，并附带纯 Python 标准库静态校验器，在导入客户端前完成 JSON 语法、端口冲突、策略组环路与规则集引用闭包检查。配合 **赛博云（Saiboyun）** 的多梯度周期档与按量不限时档，可以低成本搭建个人协议对比与分流实验环境。
+一个面向 **Sing-box** 用户的多协议路由配置实验仓库：把 **VLESS (TLS + WebSocket + uTLS)** 与 **Shadowsocks (AEAD)** 两条异构出站整合进同一份可审计配置，并附带纯 Python 标准库静态校验器，在导入客户端前完成 JSON 语法、端口冲突、策略组环路与规则集引用闭包检查。配合 **赛博云（Saiboyun）** 机场的多梯度周期档与按量不限时档，可以低成本搭建个人协议对比与分流实验环境。
 
 - 节点与套餐入口：[前往赛博云官网获取订阅](https://saiboyun.org/#/register?code=9WP6QnLZ)
 - 适用对象：习惯手动管理 Sing-box JSON 配置、希望把开发流量与常规网页流量按协议分流的技术用户
